@@ -3,900 +3,770 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🏆 초등학교 4학년 스포츠스태킹 실시간 리더보드</title>
+    <title>초등학교 4학년 스포츠스태킹 실시간 리더보드</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Jua & Noto Sans KR (초등학생들에게 친근하고 가독성 좋은 폰트) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti for Celebration Effect -->
+    <!-- Google Fonts: Jua (제목/강조용) & Inter (가독성) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Jua&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti (1등 축하 효과) -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        'display': ['"Jua"', 'sans-serif'],
-                        'sans': ['"Noto Sans KR"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            900: '#0c4a6e',
-                        }
-                    },
-                    animation: {
-                        'bounce-slow': 'bounce 2.5s infinite',
-                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         body {
-            background: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 50%, #f5f0ff 100%);
-            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+            background-color: #f0f4f8;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
         }
-        .card-shadow {
-            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.1);
+        .font-jua {
+            font-family: 'Jua', sans-serif;
         }
-        .gold-gradient {
-            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-            border: 2px solid #F59E0B;
+        /* 왕관 둥둥 떠다니는 애니메이션 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-5px) rotate(3deg); }
         }
-        .silver-gradient {
-            background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
-            border: 2px solid #94A3B8;
+        .animate-float {
+            display: inline-block;
+            animation: float 2.5s ease-in-out infinite;
         }
-        .bronze-gradient {
-            background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
-            border: 2px solid #F97316;
+        /* 반짝이는 카드 테두리 */
+        .gold-glow {
+            box-shadow: 0 8px 20px -4px rgba(251, 191, 36, 0.35), 0 0 0 2px rgba(251, 191, 36, 0.5);
         }
-        /* 커스텀 스크롤바 */
+        /* 스크롤바 깔끔하게 처리 */
         ::-webkit-scrollbar {
-            width: 8px;
             height: 8px;
+            width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
+            background: #e2e8f0;
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
+            background: #94a3b8;
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #64748b;
         }
     </style>
 </head>
-<body class="text-slate-800 font-sans antialiased selection:bg-indigo-200 selection:text-indigo-900">
+<body class="text-slate-800 min-h-screen flex flex-col">
 
     <!-- 상단 헤더 영역 -->
-    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-indigo-100 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-3">
-                <!-- 타이틀 -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- 타이틀 및 설명 -->
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white text-2xl shadow-lg transform -rotate-3">
+                    <div class="bg-white/20 backdrop-blur-sm p-2.5 rounded-2xl text-3xl shadow-inner">
                         🥤
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 text-xs font-bold bg-indigo-100 text-indigo-700 rounded-full">4학년 체육</span>
-                            <span id="live-badge" class="flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-700 rounded-full">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                                실시간 연동중
+                            <span class="bg-amber-400 text-amber-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                                LIVE RANKING
+                            </span>
+                            <span id="sync-status" class="text-xs text-sky-100 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                실시간 연동 중
                             </span>
                         </div>
-                        <h1 class="text-2xl sm:text-3xl font-display text-slate-900 tracking-wide mt-0.5">
-                            스포츠스태킹 챔피언십 리더보드
+                        <h1 class="font-jua text-2xl sm:text-3xl tracking-wide mt-0.5 drop-shadow">
+                            초등학교 4학년 스포츠스태킹 대회
                         </h1>
                     </div>
                 </div>
 
-                <!-- 컨트롤 & 상태 패널 -->
-                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                    <!-- 보상 안내 뱃지 모음 -->
-                    <div class="hidden lg:flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">
-                        <span class="text-amber-600 flex items-center gap-1">🥇1등: 🐻하리보</span>
-                        <span class="text-slate-300">|</span>
-                        <span class="text-slate-600 flex items-center gap-1">🥈2등: 🍬사탕</span>
-                        <span class="text-slate-300">|</span>
-                        <span class="text-orange-600 flex items-center gap-1">🏅3~5등: 💊비타민</span>
+                <!-- 우측 보상 안내 배너 & 컨트롤 버튼 -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- 상품 안내 뱃지 -->
+                    <div class="flex items-center gap-2 bg-white/15 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/25 text-xs sm:text-sm font-bold">
+                        <span class="flex items-center gap-1 text-amber-200">🥇 1등 하리보 🐻</span>
+                        <span class="text-white/40">|</span>
+                        <span class="flex items-center gap-1 text-slate-100">🥈 2등 사탕 🍬</span>
+                        <span class="text-white/40">|</span>
+                        <span class="flex items-center gap-1 text-orange-200">🥉 3~5등 비타민 💊</span>
                     </div>
 
-                    <!-- 자동 새로고침 토글 -->
-                    <button id="toggle-auto-refresh" onclick="toggleAutoRefresh()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition border border-indigo-200">
-                        <i id="auto-icon" class="fa-solid fa-rotate fa-spin"></i>
-                        <span id="auto-text">자동갱신 ON (15초)</span>
+                    <!-- 새로고침 & 빵빠레 버튼 -->
+                    <button onclick="manualRefresh()" id="refresh-btn" class="bg-white text-indigo-700 hover:bg-indigo-50 active:scale-95 transition font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow flex items-center gap-1.5 cursor-pointer">
+                        <span id="refresh-icon">🔄</span> 새로고침
                     </button>
-
-                    <!-- 수동 새로고침 버튼 -->
-                    <button onclick="fetchSheetData(true)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 transition shadow-md shadow-indigo-200">
-                        <i id="refresh-icon" class="fa-solid fa-arrows-rotate"></i>
-                        <span>지금 업데이트</span>
+                    <button onclick="triggerCelebration()" class="bg-amber-400 hover:bg-amber-300 text-amber-950 active:scale-95 transition font-jua px-4 py-2 rounded-xl text-sm sm:text-base shadow flex items-center gap-1.5 cursor-pointer">
+                        🎉 1등 축하 빵빠레!
                     </button>
                 </div>
             </div>
 
-            <!-- 모바일/태블릿용 보상 안내 바 -->
-            <div class="flex lg:hidden items-center justify-center gap-3 mt-3 pt-2.5 border-t border-slate-100 text-xs font-bold">
-                <span class="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg border border-amber-200">🥇 1등: 🐻 하리보</span>
-                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">🥈 2등: 🍬 사탕</span>
-                <span class="bg-orange-50 text-orange-700 px-2.5 py-1 rounded-lg border border-orange-200">🏅 3~5등: 💊 비타민</span>
+            <!-- 필터 바: 학급 선택 + 종목 필터 -->
+            <div class="mt-4 pt-3 border-t border-white/20 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- 학급(반) 선택 탭 -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <span class="text-xs font-bold text-sky-100 whitespace-nowrap mr-1">🏫 학급 선택:</span>
+                    <div id="class-tabs" class="flex items-center gap-1.5">
+                        <button onclick="selectClass('all')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow">
+                            전체 학년
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 종목 보기 선택 탭 -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <span class="text-xs font-bold text-sky-100 whitespace-nowrap mr-1">👀 화면 보기:</span>
+                    <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-amber-950 shadow transition cursor-pointer">
+                        4개 종목 한눈에 (4x1)
+                    </button>
+                    <button onclick="setFilter('total')" id="filter-total" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+                        🏆 종합만 크게
+                    </button>
+                    <button onclick="setFilter('333')" id="filter-333" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+                        3-3-3만
+                    </button>
+                    <button onclick="setFilter('363')" id="filter-363" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+                        3-6-3만
+                    </button>
+                    <button onclick="setFilter('cycle')" id="filter-cycle" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+                        사이클만
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- 알림 / 에러 메시지 배너 (alert 대체) -->
-    <div id="status-banner" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 hidden">
-        <div id="status-content" class="p-4 rounded-2xl border flex items-center justify-between gap-4 shadow-sm">
-            <div class="flex items-center gap-3">
-                <i id="status-icon" class="fa-solid fa-circle-info text-xl"></i>
-                <div>
-                    <h4 id="status-title" class="font-bold text-sm">알림</h4>
-                    <p id="status-desc" class="text-xs mt-0.5"></p>
-                </div>
-            </div>
-            <button onclick="hideBanner()" class="text-slate-400 hover:text-slate-600 p-1">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- 메인 컨텐츠 영역 -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- 메인 콘텐츠 컨테이너 -->
+    <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-6 flex-grow">
         
-        <!-- 상단 요약: 각 종목별 현재 1위 챔피언 스포트라이트 -->
-        <section class="mb-8">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl sm:text-2xl font-display text-slate-800 flex items-center gap-2">
-                    <span class="text-2xl">👑</span> 종목별 현재 1위 (하리보 주인공!)
+        <!-- 알림 메시지 배너 (오류 또는 안내용) -->
+        <div id="status-banner" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">📢</span>
+                <p id="status-message" class="text-sm font-semibold"></p>
+            </div>
+            <button onclick="document.getElementById('status-banner').classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-bold px-2">✕</button>
+        </div>
+
+        <!-- 1. 상단 요약: 각 종목별 현재 1위 챔피언 스포트라이트 (항상 4열 1행, 가로 스크롤 없음) -->
+        <section class="mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="font-jua text-lg sm:text-2xl text-slate-800 flex items-center gap-2">
+                    <span class="animate-float text-xl sm:text-2xl">👑</span>
+                    <span id="champion-section-title">현재 종목별 1위 (하리보 주인공!)</span>
                 </h2>
-                <span id="last-updated" class="text-xs font-semibold text-slate-500 bg-white/80 px-3 py-1 rounded-full border border-slate-200">
+                <span id="last-updated" class="text-[11px] sm:text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-sm">
                     데이터 불러오는 중...
                 </span>
             </div>
 
-            <!-- 4개 종목 1위 카드 그리드 -->
-            <div id="champions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 4열 1행 고정 그리드 (화면 폭에 자동 맞춤) -->
+            <div id="champions-grid" class="grid grid-cols-4 gap-2 sm:gap-3">
                 <!-- JS로 동적 렌더링 -->
-                <div class="bg-white rounded-3xl p-5 card-shadow animate-pulse h-36"></div>
-                <div class="bg-white rounded-3xl p-5 card-shadow animate-pulse h-36"></div>
-                <div class="bg-white rounded-3xl p-5 card-shadow animate-pulse h-36"></div>
-                <div class="bg-white rounded-3xl p-5 card-shadow animate-pulse h-36"></div>
             </div>
         </section>
 
-        <!-- 종목 필터 탭 (모바일/태블릿 집중 보기 및 전체 보기) -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <div class="flex flex-wrap gap-2 bg-white/80 p-1.5 rounded-2xl border border-slate-200 shadow-sm w-full sm:w-auto">
-                <button onclick="setFilter('all')" id="tab-all" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow">
-                    전체 4종목 보기
-                </button>
-                <button onclick="setFilter('total')" id="tab-total" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-                    🏆 종합
-                </button>
-                <button onclick="setFilter('333')" id="tab-333" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-                    ⚡ 3-3-3
-                </button>
-                <button onclick="setFilter('363')" id="tab-363" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-                    🔥 3-6-3
-                </button>
-                <button onclick="setFilter('cycle')" id="tab-cycle" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-                    🌪️ 사이클
-                </button>
+        <!-- 2. 4개 종목 상세 리더보드 (1위 ~ 5위, 항상 4열 1행 배치, 가로 스크롤 없음) -->
+        <section class="mb-8">
+            <div id="leaderboards-container" class="grid grid-cols-4 gap-2 sm:gap-3">
+                <!-- JS로 동적 렌더링 -->
             </div>
-
-            <!-- 축하 효과 버튼 -->
-            <button onclick="triggerConfetti()" class="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-sm shadow-md hover:brightness-105 active:scale-95 transition">
-                <span>🎉 1등 축하 빵빠레!</span>
-            </button>
-        </div>
-
-        <!-- 4개 종목 상세 리더보드 (1위 ~ 5위) -->
-        <section id="leaderboards-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- JS로 동적 렌더링 -->
         </section>
 
-        <!-- 전체 참가자 기록 조회 (검색 기능 포함) -->
-        <section class="mt-10 bg-white rounded-3xl p-6 card-shadow border border-slate-100">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+        <!-- 3. 전체 참가자 기록 조회 표 -->
+        <section class="bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/70">
                 <div>
-                    <h3 class="text-xl font-display text-slate-800 flex items-center gap-2">
-                        <span>📋</span> 전체 친구들 기록표
+                    <h3 class="font-jua text-xl text-slate-800 flex items-center gap-2">
+                        📋 <span id="table-title">전체 학생 기록 현황</span>
+                        <span id="total-count-badge" class="text-xs font-sans font-bold bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">0명</span>
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">내 이름을 검색해서 순위와 기록을 확인해 보세요! (기록이 빠를수록 순위가 높아요)</p>
+                    <p class="text-xs text-slate-500 mt-1">세 종목(3-3-3, 3-6-3, 사이클) 기록이 모두 있는 학생은 종합 순위가 자동 계산됩니다.</p>
                 </div>
+
+                <!-- 이름 검색 입력창 -->
                 <div class="relative w-full sm:w-64">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    <input type="text" id="search-input" onkeyup="renderFullTable()" placeholder="학생 이름 검색..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    <input type="text" id="search-input" oninput="renderAll()" placeholder="학생 이름 검색..." 
+                        class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                    <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
                 </div>
             </div>
 
-            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                            <th class="py-3.5 px-4 font-bold">이름 (번호)</th>
-                            <th class="py-3.5 px-4 font-bold text-center">3-3-3 기록</th>
-                            <th class="py-3.5 px-4 font-bold text-center">3-6-3 기록</th>
-                            <th class="py-3.5 px-4 font-bold text-center">사이클 기록</th>
-                            <th class="py-3.5 px-4 font-bold text-center text-indigo-700 bg-indigo-50/50">종합 합계</th>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3.5 px-4 font-bold">학급</th>
+                            <th class="py-3.5 px-4 font-bold">이름</th>
+                            <th class="py-3.5 px-4 font-bold text-right">3-3-3 기록</th>
+                            <th class="py-3.5 px-4 font-bold text-right">3-6-3 기록</th>
+                            <th class="py-3.5 px-4 font-bold text-right">사이클 기록</th>
+                            <th class="py-3.5 px-4 font-bold text-right text-indigo-700">종합 합계</th>
                         </tr>
                     </thead>
-                    <tbody id="full-table-body" class="divide-y divide-slate-100 text-sm">
-                        <!-- JS 렌더링 -->
+                    <tbody id="all-records-tbody" class="divide-y divide-slate-100 text-sm">
+                        <!-- JS로 동적 렌더링 -->
                     </tbody>
                 </table>
             </div>
         </section>
-
     </main>
 
     <!-- 푸터 -->
-    <footer class="max-w-7xl mx-auto px-4 py-8 text-center text-slate-400 text-xs">
-        <p class="font-semibold text-slate-500">🏆 초등학교 4학년 스포츠스태킹 대회 실시간 전광판</p>
-        <p class="mt-1">구글 스프레드시트 기록을 수정하면 자동으로 순위가 업데이트됩니다.</p>
+    <footer class="text-center py-6 text-xs text-slate-400">
+        초등학교 4학년 스포츠스태킹 실시간 리더보드 • 15초마다 자동 업데이트
     </footer>
 
     <script>
-        /**
-         * 구글 스프레드시트 설정
-         * URL: https://docs.google.com/spreadsheets/d/1GBQpgibA3m5BWQzVRqr-v6JOge9nkQhgL_jTGhB4bRA/edit?usp=sharing
-         */
+        // ==========================================
+        // 1. 설정 및 상수 정의
+        // ==========================================
         const SHEET_ID = '1GBQpgibA3m5BWQzVRqr-v6JOge9nkQhgL_jTGhB4bRA';
-        // Google Visualization API JSONP/CSV 엔드포인트 (CORS 문제 없이 공개 시트 데이터를 가져오는 가장 안정적인 방식)
         const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
 
-        // 상태 관리 변수
-        let studentsData = [];
-        let currentFilter = 'all';
-        let autoRefresh = true;
-        let refreshTimer = null;
-        let previousChampions = {}; // 1위 변동 감지용
-
-        // 종목 설정 메타데이터
+        // 4개 종목 메타데이터 (표시 순서대로 배치)
         const CATEGORIES = [
             {
-                id: 'total',
-                name: '종합 랭킹',
-                subtitle: '3-3-3 + 3-6-3 + 사이클 합산',
-                icon: '🏆',
-                color: 'indigo',
-                badgeBg: 'bg-indigo-100 text-indigo-700',
-                headerBg: 'from-indigo-600 to-purple-600',
-                key: 'totalTime'
+                key: 'total',
+                name: '🏆 종합 (합산)',
+                shortName: '종합',
+                badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+                headerBg: 'from-amber-500 to-orange-500',
+                cardBorder: 'border-amber-200'
             },
             {
-                id: '333',
-                name: '3-3-3 종목',
-                subtitle: '기본 9개 컵 스피드 대결',
-                icon: '⚡',
-                color: 'sky',
-                badgeBg: 'bg-sky-100 text-sky-700',
+                key: '333',
+                name: '⚡ 3-3-3',
+                shortName: '3-3-3',
+                badgeColor: 'bg-sky-100 text-sky-800 border-sky-200',
                 headerBg: 'from-sky-500 to-blue-600',
-                key: 'time333'
+                cardBorder: 'border-sky-200'
             },
             {
-                id: '363',
-                name: '3-6-3 종목',
-                subtitle: '12개 컵 정교한 스태킹',
-                icon: '🔥',
-                color: 'rose',
-                badgeBg: 'bg-rose-100 text-rose-700',
-                headerBg: 'from-rose-500 to-pink-600',
-                key: 'time363'
-            },
-            {
-                id: 'cycle',
-                name: '사이클 종목',
-                subtitle: '3-6-3 ➔ 6-6 ➔ 1-10-1 연속 기술',
-                icon: '🌪️',
-                color: 'emerald',
-                badgeBg: 'bg-emerald-100 text-emerald-700',
+                key: '363',
+                name: '🔥 3-6-3',
+                shortName: '3-6-3',
+                badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
                 headerBg: 'from-emerald-500 to-teal-600',
-                key: 'timeCycle'
+                cardBorder: 'border-emerald-200'
+            },
+            {
+                key: 'cycle',
+                name: '🌀 사이클',
+                shortName: '사이클',
+                badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+                headerBg: 'from-purple-500 to-indigo-600',
+                cardBorder: 'border-purple-200'
             }
         ];
 
-        // 순위별 보상 정보
+        // 전역 상태 변수
+        let allStudents = [];
+        let selectedClass = 'all';
+        let currentFilter = 'all';
+
+        // ==========================================
+        // 2. 유틸리티 함수 (시간 파싱, 포맷팅, 보상 계산)
+        // ==========================================
+        function parseTime(val) {
+            if (val === null || val === undefined || val === '') return null;
+            if (typeof val === 'number') {
+                return val > 0 ? val : null;
+            }
+            const str = String(val).trim().replace(/[^0-9.:]/g, '');
+            if (!str) return null;
+
+            // 분:초.밀리초 형태 (예: 1:05.23) 지원
+            if (str.includes(':')) {
+                const parts = str.split(':');
+                const mins = parseFloat(parts[0]) || 0;
+                const secs = parseFloat(parts[1]) || 0;
+                const total = mins * 60 + secs;
+                return total > 0 ? total : null;
+            }
+
+            const num = parseFloat(str);
+            return (!isNaN(num) && num > 0) ? num : null;
+        }
+
+        function formatTime(sec) {
+            if (sec === null || sec === undefined || isNaN(sec)) return '-';
+            return sec.toFixed(2) + '초';
+        }
+
+        function normalizeClassName(rawClass) {
+            if (rawClass === null || rawClass === undefined) return '미지정';
+            const str = String(rawClass).trim();
+            if (!str) return '미지정';
+            // 숫자만 있는 경우 (예: "1", "2") -> "1반", "2반"으로 통일
+            if (/^\d+$/.test(str)) {
+                return `${str}반`;
+            }
+            return str;
+        }
+
         function getRewardInfo(rank) {
             if (rank === 1) {
                 return {
                     medal: '🥇',
-                    label: '1등',
-                    prizeIcon: '🐻',
-                    prizeName: '하리보',
-                    badgeClass: 'bg-amber-400 text-amber-950 border-amber-500 shadow-sm',
-                    rowClass: 'gold-gradient transform scale-[1.01] shadow-md'
+                    label: '하리보',
+                    emoji: '🐻',
+                    badgeClass: 'bg-amber-100 text-amber-900 border-amber-300 font-extrabold',
+                    rowClass: 'bg-amber-50/70'
                 };
-            } else if (rank === 2) {
+            }
+            if (rank === 2) {
                 return {
                     medal: '🥈',
-                    label: '2등',
-                    prizeIcon: '🍬',
-                    prizeName: '사탕',
-                    badgeClass: 'bg-slate-200 text-slate-800 border-slate-300',
-                    rowClass: 'silver-gradient'
+                    label: '사탕',
+                    emoji: '🍬',
+                    badgeClass: 'bg-slate-100 text-slate-800 border-slate-300 font-bold',
+                    rowClass: 'bg-slate-50/70'
                 };
-            } else if (rank >= 3 && rank <= 5) {
+            }
+            if (rank >= 3 && rank <= 5) {
                 return {
-                    medal: rank === 3 ? '🥉' : '🏅',
-                    label: `${rank}등`,
-                    prizeIcon: '💊',
-                    prizeName: '비타민',
-                    badgeClass: 'bg-orange-100 text-orange-800 border-orange-300',
-                    rowClass: rank === 3 ? 'bronze-gradient' : 'bg-white border border-slate-200 hover:border-indigo-200'
+                    medal: rank === 3 ? '🥉' : `${rank}위`,
+                    label: '비타민',
+                    emoji: '💊',
+                    badgeClass: 'bg-orange-50 text-orange-800 border-orange-200 font-bold',
+                    rowClass: 'bg-white'
                 };
             }
             return {
-                medal: '',
-                label: `${rank}등`,
-                prizeIcon: '',
-                prizeName: '',
-                badgeClass: 'bg-slate-100 text-slate-600',
-                rowClass: 'bg-white border border-slate-100'
+                medal: `${rank}위`,
+                label: '',
+                emoji: '',
+                badgeClass: '',
+                rowClass: 'bg-white'
             };
         }
 
-        // 초 단위 숫자 파싱 (예: "3.45초", "3.45", 3.45 -> 3.45)
-        function parseTime(val) {
-            if (val === null || val === undefined || val === '') return null;
-            if (typeof val === 'number') return val > 0 ? val : null;
-            const cleaned = String(val).replace(/[^0-9.]/g, '');
-            const num = parseFloat(cleaned);
-            return (!isNaN(num) && num > 0) ? num : null;
-        }
+        // ==========================================
+        // 3. 구글 스프레드시트 실시간 데이터 Fetch
+        // ==========================================
+        async function fetchSheetData() {
+            const syncEl = document.getElementById('sync-status');
+            try {
+                // 캐시 방지를 위해 타임스탬프 쿼리 추가
+                const response = await fetch(`${GVIZ_URL}&_t=${Date.now()}`);
+                if (!response.ok) throw new Error('네트워크 응답 오류');
 
-        // 시간 포맷팅 (소수점 둘째 자리까지 표시)
-        function formatTime(num) {
-            if (num === null || num === undefined || isNaN(num)) return '-';
-            return `${num.toFixed(2)}초`;
-        }
-
-        /**
-         * 구글 스프레드시트 데이터 가져오기 (JSONP 방식 활용으로 로컬/iframe CORS 완벽 우회)
-         */
-        function fetchSheetData(isManual = false) {
-            const refreshIcon = document.getElementById('refresh-icon');
-            if (refreshIcon) refreshIcon.classList.add('fa-spin');
-
-            // 기존 JSONP 스크립트 제거
-            const oldScript = document.getElementById('gviz-script');
-            if (oldScript) oldScript.remove();
-
-            // 콜백 함수 등록
-            window.google = window.google || {};
-            window.google.visualization = window.google.visualization || {};
-            window.google.visualization.Query = window.google.visualization.Query || {};
-            
-            window.google.visualization.Query.setResponse = function(response) {
-                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
-                
-                if (response.status === 'error') {
-                    showBanner('error', '스프레드시트 연결 오류', '시트가 "링크가 있는 모든 사용자에게 공개"로 설정되어 있는지 확인해주세요.');
-                    loadFallbackSampleData();
-                    return;
+                const text = await response.text();
+                // google.visualization.Query.setResponse(...) 래퍼 제거
+                const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
+                if (!jsonMatch || !jsonMatch[1]) {
+                    throw new Error('스프레드시트 데이터 형식을 해석할 수 없습니다.');
                 }
 
-                try {
-                    processGvizData(response.table);
-                    hideBanner();
-                    updateTimestamp();
-                    if (isManual) {
-                        showToast('최신 기록으로 업데이트되었습니다!');
+                const data = JSON.parse(jsonMatch[1]);
+                if (data.status === 'error') {
+                    throw new Error(data.errors?.[0]?.detailed_message || '시트 접근 권한 오류');
+                }
+
+                const table = data.table;
+                const cols = table.cols.map(c => (c.label || '').trim().toLowerCase());
+                const rows = table.rows || [];
+
+                // 열 인덱스 자동 탐지
+                let classIdx = cols.findIndex(c => c.includes('학급') || c.includes('반') || c.includes('class'));
+                let nameIdx = cols.findIndex(c => c.includes('이름') || c.includes('성명') || c.includes('name') || c.includes('학생'));
+                let idx333 = cols.findIndex(c => c.includes('3-3-3') || c.includes('333'));
+                let idx363 = cols.findIndex(c => c.includes('3-6-3') || c.includes('363'));
+                let idxCycle = cols.findIndex(c => c.includes('사이클') || c.includes('cycle'));
+
+                // 만약 헤더 라벨이 비어있고 첫 번째 행에 헤더가 들어간 경우 대비
+                let startRow = 0;
+                if (nameIdx === -1 && rows.length > 0) {
+                    const firstRowCells = (rows[0].c || []).map(cell => cell ? String(cell.v || '').trim().toLowerCase() : '');
+                    const detectedName = firstRowCells.findIndex(c => c.includes('이름') || c.includes('성명') || c.includes('학생'));
+                    if (detectedName !== -1) {
+                        classIdx = firstRowCells.findIndex(c => c.includes('학급') || c.includes('반'));
+                        nameIdx = detectedName;
+                        idx333 = firstRowCells.findIndex(c => c.includes('3-3-3') || c.includes('333'));
+                        idx363 = firstRowCells.findIndex(c => c.includes('3-6-3') || c.includes('363'));
+                        idxCycle = firstRowCells.findIndex(c => c.includes('사이클') || c.includes('cycle'));
+                        startRow = 1;
                     }
-                } catch (err) {
-                    console.error('데이터 파싱 오류:', err);
-                    showBanner('error', '데이터 형식 오류', '시트의 열(이름, 3-3-3, 3-6-3, 사이클) 구성을 확인해주세요.');
                 }
-            };
 
-            // 스크립트 태그 삽입으로 데이터 요청
-            const script = document.createElement('script');
-            script.id = 'gviz-script';
-            script.src = `${GVIZ_URL}&t=${Date.now()}`; // 캐시 방지 타임스탬프
-            script.onerror = function() {
-                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
-                showBanner('warning', '스프레드시트 접근 불가 (샘플 데이터 표시 중)', '구글 시트 공유 설정이 비공개이거나 네트워크 연결을 확인해주세요. 현재는 예시 화면이 표시됩니다.');
-                loadFallbackSampleData();
-            };
-            document.body.appendChild(script);
-        }
+                // 기본 위치 폴백
+                if (nameIdx === -1) nameIdx = classIdx === 0 ? 1 : 0;
+                if (idx333 === -1) idx333 = nameIdx + 1;
+                if (idx363 === -1) idx363 = nameIdx + 2;
+                if (idxCycle === -1) idxCycle = nameIdx + 3;
 
-        /**
-         * Google Visualization Table 파싱 (열 순서/이름 자동 감지)
-         */
-        function processGvizData(table) {
-            const cols = table.cols.map(c => (c.label || '').toLowerCase().replace(/\s+/g, ''));
-            const rows = table.rows;
+                const parsedStudents = [];
 
-            if (!rows || rows.length === 0) {
-                studentsData = [];
-                renderAll();
-                return;
-            }
+                for (let i = startRow; i < rows.length; i++) {
+                    const cells = rows[i].c || [];
+                    const rawName = cells[nameIdx]?.v;
+                    if (!rawName || String(rawName).trim() === '') continue;
 
-            // 열 인덱스 자동 탐지
-            let nameIdx = cols.findIndex(c => c.includes('이름') || c.includes('성명') || c.includes('학생') || c.includes('name'));
-            let numIdx = cols.findIndex(c => c.includes('번호') || c.includes('반'));
-            let idx333 = cols.findIndex(c => c.includes('3-3-3') || c.includes('333'));
-            let idx363 = cols.findIndex(c => c.includes('3-6-3') || c.includes('363'));
-            let idxCycle = cols.findIndex(c => c.includes('사이클') || c.includes('cycle'));
+                    const name = String(rawName).trim();
+                    const className = classIdx !== -1 ? normalizeClassName(cells[classIdx]?.v) : '전체';
 
-            // 만약 헤더 라벨이 비어있고 첫 번째 행이 헤더인 경우 처리
-            let startRow = 0;
-            if (nameIdx === -1 && idx333 === -1 && rows.length > 0) {
-                const firstRowVals = rows[0].c.map(cell => cell ? String(cell.v || '').toLowerCase().replace(/\s+/g, '') : '');
-                const fName = firstRowVals.findIndex(c => c.includes('이름') || c.includes('성명') || c.includes('학생'));
-                if (fName !== -1) {
-                    nameIdx = fName;
-                    numIdx = firstRowVals.findIndex(c => c.includes('번호'));
-                    idx333 = firstRowVals.findIndex(c => c.includes('3-3-3') || c.includes('333'));
-                    idx363 = firstRowVals.findIndex(c => c.includes('3-6-3') || c.includes('363'));
-                    idxCycle = firstRowVals.findIndex(c => c.includes('사이클') || c.includes('cycle'));
-                    startRow = 1;
-                }
-            }
+                    const t333 = parseTime(cells[idx333]?.v);
+                    const t363 = parseTime(cells[idx363]?.v);
+                    const tCycle = parseTime(cells[idxCycle]?.v);
 
-            // 기본 열 위치 폴백 (A열: 이름, B열: 3-3-3, C열: 3-6-3, D열: 사이클)
-            if (nameIdx === -1) nameIdx = 0;
-            if (idx333 === -1) idx333 = numIdx === 1 ? 2 : 1;
-            if (idx363 === -1) idx363 = idx333 + 1;
-            if (idxCycle === -1) idxCycle = idx363 + 1;
+                    // 세 종목 모두 기록이 있어야 종합(total) 기록 산출
+                    const total = (t333 !== null && t363 !== null && tCycle !== null)
+                        ? +(t333 + t363 + tCycle).toFixed(3)
+                        : null;
 
-            const parsed = [];
-
-            for (let i = startRow; i < rows.length; i++) {
-                const row = rows[i].c;
-                if (!row) continue;
-
-                const rawName = row[nameIdx] ? (row[nameIdx].f || row[nameIdx].v) : null;
-                if (!rawName || String(rawName).trim() === '') continue;
-
-                const studentNum = (numIdx !== -1 && row[numIdx] && row[numIdx].v) ? String(row[numIdx].v).trim() : '';
-                const t333 = row[idx333] ? parseTime(row[idx333].v) : null;
-                const t363 = row[idx363] ? parseTime(row[idx363].v) : null;
-                const tCycle = row[idxCycle] ? parseTime(row[idxCycle].v) : null;
-
-                // 3종목 모두 기록이 있어야 종합 기록 산출
-                const hasAllThree = (t333 !== null && t363 !== null && tCycle !== null);
-                const totalTime = hasAllThree ? Number((t333 + t363 + tCycle).toFixed(3)) : null;
-
-                parsed.push({
-                    id: i,
-                    name: String(rawName).trim(),
-                    number: studentNum,
-                    time333: t333,
-                    time363: t363,
-                    timeCycle: tCycle,
-                    totalTime: totalTime
-                });
-            }
-
-            studentsData = parsed;
-            checkNewChampions();
-            renderAll();
-        }
-
-        /**
-         * 시트 연결 실패 시 보여줄 예시 데이터 (초등 4학년 눈높이)
-         */
-        function loadFallbackSampleData() {
-            if (studentsData.length > 0) return; // 이미 데이터가 있으면 덮어쓰지 않음
-            studentsData = [
-                { id: 1, name: '김민준', number: '1번', time333: 2.15, time363: 2.89, timeCycle: 7.42, totalTime: 12.46 },
-                { id: 2, name: '이서연', number: '2번', time333: 2.08, time363: 3.12, timeCycle: 7.85, totalTime: 13.05 },
-                { id: 3, name: '박지후', number: '3번', time333: 2.34, time363: 2.75, timeCycle: 7.10, totalTime: 12.19 },
-                { id: 4, name: '최하은', number: '4번', time333: 2.41, time363: 3.05, timeCycle: 7.90, totalTime: 13.36 },
-                { id: 5, name: '정도윤', number: '5번', time333: 2.29, time363: 3.18, timeCycle: 8.15, totalTime: 13.62 },
-                { id: 6, name: '강지민', number: '6번', time333: 2.55, time363: 3.40, timeCycle: 8.50, totalTime: 14.45 },
-                { id: 7, name: '윤서아', number: '7번', time333: 2.60, time363: 3.22, timeCycle: 8.05, totalTime: 13.87 }
-            ];
-            updateTimestamp(true);
-            renderAll();
-        }
-
-        /**
-         * 특정 종목의 랭킹 리스트 반환 (동점자 공동 순위 처리 포함, 상위 5명 반환)
-         */
-        function getRankedList(key, limit = 5) {
-            // 유효한 기록이 있는 학생만 필터링 후 오름차순(빠른 시간순) 정렬
-            const validStudents = studentsData
-                .filter(s => s[key] !== null && s[key] !== undefined && s[key] > 0)
-                .sort((a, b) => a[key] - b[key]);
-
-            const ranked = [];
-            let currentRank = 1;
-
-            for (let i = 0; i < validStudents.length; i++) {
-                if (i > 0 && validStudents[i][key] > validStudents[i - 1][key]) {
-                    currentRank = i + 1;
-                }
-                if (currentRank <= limit) {
-                    ranked.push({
-                        ...validStudents[i],
-                        rank: currentRank,
-                        score: validStudents[i][key]
+                    parsedStudents.push({
+                        id: i,
+                        className,
+                        name,
+                        '333': t333,
+                        '363': t363,
+                        'cycle': tCycle,
+                        'total': total
                     });
-                } else {
-                    break;
                 }
-            }
-            return ranked;
-        }
 
-        /**
-         * 1위 변동 시 축하 빵빠레 자동 실행
-         */
-        function checkNewChampions() {
-            let changed = false;
-            CATEGORIES.forEach(cat => {
-                const topList = getRankedList(cat.key, 1);
-                const champName = topList.length > 0 ? topList[0].name : null;
-                if (previousChampions[cat.id] && champName && previousChampions[cat.id] !== champName) {
-                    changed = true;
-                }
-                previousChampions[cat.id] = champName;
-            });
+                allStudents = parsedStudents;
+                updateClassTabs();
+                renderAll();
 
-            if (changed) {
-                triggerConfetti();
+                // 상태 표시 업데이트
+                const now = new Date();
+                document.getElementById('last-updated').textContent = 
+                    `최근 업데이트: ${now.toLocaleTimeString('ko-KR')}`;
+                syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 실시간 연동 중`;
+                document.getElementById('status-banner').classList.add('hidden');
+
+            } catch (err) {
+                console.error('데이터 로드 실패:', err);
+                syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> 연결 확인 필요`;
+                const banner = document.getElementById('status-banner');
+                document.getElementById('status-message').textContent = 
+                    `스프레드시트 데이터를 불러오지 못했습니다. 시트 공유 설정이 '링크가 있는 모든 사용자(뷰어)'로 되어 있는지 확인해주세요. (${err.message})`;
+                banner.classList.remove('hidden');
             }
         }
 
-        /**
-         * 전체 화면 렌더링
-         */
-        function renderAll() {
-            renderChampionsSpotlight();
-            renderLeaderboards();
-            renderFullTable();
-        }
+        // ==========================================
+        // 4. 학급(반) 탭 및 필터 제어
+        // ==========================================
+        function updateClassTabs() {
+            const container = document.getElementById('class-tabs');
+            const uniqueClasses = [...new Set(allStudents.map(s => s.className))]
+                .filter(c => c && c !== '전체')
+                .sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
 
-        /**
-         * 1. 상단 종목별 1위 챔피언 스포트라이트 렌더링
-         */
-        function renderChampionsSpotlight() {
-            const container = document.getElementById('champions-grid');
-            container.innerHTML = '';
+            // 유효하지 않은 학급이 선택되어 있으면 전체로 초기화
+            if (selectedClass !== 'all' && !uniqueClasses.includes(selectedClass)) {
+                selectedClass = 'all';
+            }
 
-            CATEGORIES.forEach(cat => {
-                const topList = getRankedList(cat.key, 1);
-                const champ = topList.length > 0 ? topList[0] : null;
+            let html = `
+                <button onclick="selectClass('all')" 
+                    class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+                        selectedClass === 'all' 
+                        ? 'bg-white text-indigo-700 shadow' 
+                        : 'bg-white/15 hover:bg-white/25 text-white'
+                    }">
+                    전체 학년 (${allStudents.length}명)
+                </button>
+            `;
 
-                const card = document.createElement('div');
-                card.className = 'bg-white rounded-3xl p-5 card-shadow border-2 border-amber-300/80 relative overflow-hidden transition hover:-translate-y-1';
-                
-                card.innerHTML = `
-                    <div class="absolute -right-4 -top-4 text-6xl opacity-10 select-none">${cat.icon}</div>
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold ${cat.badgeBg}">
-                            ${cat.icon} ${cat.name}
-                        </span>
-                        <span class="flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full border border-amber-300">
-                            🐻 하리보 1위
-                        </span>
-                    </div>
-                    
-                    ${champ ? `
-                        <div class="flex items-end justify-between mt-2">
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-2xl">👑</span>
-                                    <span class="text-2xl font-display text-slate-900">${champ.name}</span>
-                                    ${champ.number ? `<span class="text-xs font-semibold text-slate-400">(${champ.number})</span>` : ''}
-                                </div>
-                                <p class="text-xs text-slate-500 mt-1">${cat.subtitle}</p>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-xs font-bold text-amber-600 block">최고기록</span>
-                                <span class="text-xl font-black text-indigo-600 tracking-tight">${formatTime(champ.score)}</span>
-                            </div>
-                        </div>
-                    ` : `
-                        <div class="py-4 text-center text-slate-400 text-sm">
-                            아직 기록이 없어요!
-                        </div>
-                    `}
+            uniqueClasses.forEach(cls => {
+                const count = allStudents.filter(s => s.className === cls).length;
+                const isActive = selectedClass === cls;
+                html += `
+                    <button onclick="selectClass('${cls}')" 
+                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+                            isActive 
+                            ? 'bg-white text-indigo-700 shadow' 
+                            : 'bg-white/15 hover:bg-white/25 text-white'
+                        }">
+                        ${cls} (${count}명)
+                    </button>
                 `;
-                container.appendChild(card);
+            });
+
+            container.innerHTML = html;
+        }
+
+        function selectClass(cls) {
+            selectedClass = cls;
+            updateClassTabs();
+            renderAll();
+        }
+
+        function setFilter(filterKey) {
+            currentFilter = filterKey;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer';
+            });
+            const activeBtn = document.getElementById(`filter-${filterKey}`);
+            if (activeBtn) {
+                activeBtn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-amber-950 shadow transition cursor-pointer';
+            }
+            renderLeaderboards();
+        }
+
+        // ==========================================
+        // 5. 화면 렌더링 (챔피언, 4x1 리더보드, 전체 표)
+        // ==========================================
+        function getFilteredStudents() {
+            if (selectedClass === 'all') return allStudents;
+            return allStudents.filter(s => s.className === selectedClass);
+        }
+
+        function getRankedList(students, categoryKey) {
+            const valid = students
+                .filter(s => s[categoryKey] !== null && s[categoryKey] !== undefined)
+                .sort((a, b) => a[categoryKey] - b[categoryKey]);
+
+            // 동점자 처리 포함 순위 계산
+            let currentRank = 1;
+            return valid.map((student, idx) => {
+                if (idx > 0 && student[categoryKey] > valid[idx - 1][categoryKey]) {
+                    currentRank = idx + 1;
+                }
+                return {
+                    ...student,
+                    rank: currentRank,
+                    time: student[categoryKey]
+                };
             });
         }
 
-        /**
-         * 2. 종목별 Top 5 리더보드 렌더링
-         */
+        function renderAll() {
+            const scopeLabel = selectedClass === 'all' ? '전체 학년' : selectedClass;
+            document.getElementById('champion-section-title').textContent = `${scopeLabel} 종목별 1위 (하리보 주인공!)`;
+            document.getElementById('table-title').textContent = `${scopeLabel} 학생 기록 현황`;
+
+            renderChampions();
+            renderLeaderboards();
+            renderAllRecordsTable();
+        }
+
+        // 5-1. 상단 4열 1행 1위 챔피언 카드 렌더링
+        function renderChampions() {
+            const students = getFilteredStudents();
+            const grid = document.getElementById('champions-grid');
+
+            grid.innerHTML = CATEGORIES.map(cat => {
+                const ranked = getRankedList(students, cat.key);
+                const champion = ranked[0];
+
+                if (!champion) {
+                    return `
+                        <div class="bg-white/80 rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 shadow-sm flex flex-col justify-between min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg border truncate ${cat.badgeColor}">
+                                    ${cat.shortName}
+                                </span>
+                                <span class="text-[10px] sm:text-xs text-slate-400 font-semibold shrink-0">대기중</span>
+                            </div>
+                            <div class="my-3 text-center text-slate-400 text-xs font-medium">
+                                기록 없음
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 공동 1위 확인
+                const coChampions = ranked.filter(r => r.rank === 1);
+                const champNames = coChampions.map(c => c.name).join(', ');
+                const classTag = selectedClass === 'all' && champion.className !== '전체' 
+                    ? `<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">${champion.className}</span>` 
+                    : '';
+
+                return `
+                    <div class="bg-white rounded-2xl p-2.5 sm:p-3.5 gold-glow relative overflow-hidden transition hover:-translate-y-0.5 min-w-0">
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="text-[11px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg border truncate ${cat.badgeColor}">
+                                ${cat.shortName}
+                            </span>
+                            <span class="bg-amber-400 text-amber-950 text-[10px] sm:text-xs font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full shadow-sm shrink-0">
+                                🐻 하리보
+                            </span>
+                        </div>
+                        <div class="flex items-end justify-between gap-1.5 mt-1.5">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1 mb-0.5">
+                                    ${classTag}
+                                </div>
+                                <div class="font-jua text-base sm:text-xl text-slate-900 truncate" title="${champNames}">
+                                    👑 ${champNames}
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-[10px] font-bold text-slate-400 hidden sm:block">최고 기록</div>
+                                <div class="font-extrabold text-sm sm:text-lg text-indigo-600">
+                                    ${formatTime(champion.time)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 5-2. 4열 1행 상세 리더보드 (1위 ~ 5위) 렌더링
         function renderLeaderboards() {
+            const students = getFilteredStudents();
             const container = document.getElementById('leaderboards-container');
-            container.innerHTML = '';
 
-            const filteredCategories = currentFilter === 'all' 
-                ? CATEGORIES 
-                : CATEGORIES.filter(c => c.id === currentFilter);
+            const filteredCategories = currentFilter === 'all'
+                ? CATEGORIES
+                : CATEGORIES.filter(c => c.key === currentFilter);
 
-            // 단일 종목 선택 시 넓게 표시
+            // 단일 종목 선택 시 넓게 표시, 전체 보기 시 가로 스크롤 없이 화면 너비에 맞춰 무조건 4열 1행(4x1) 배치
             if (currentFilter !== 'all') {
                 container.className = 'grid grid-cols-1 max-w-3xl mx-auto gap-6';
             } else {
-                container.className = 'grid grid-cols-1 md:grid-cols-2 gap-6';
+                container.className = 'grid grid-cols-4 gap-2 sm:gap-3';
             }
 
-            filteredCategories.forEach(cat => {
-                const top5 = getRankedList(cat.key, 5);
-
-                const board = document.createElement('div');
-                board.className = 'bg-white rounded-3xl overflow-hidden card-shadow border border-slate-100 flex flex-col';
+            container.innerHTML = filteredCategories.map(cat => {
+                const ranked = getRankedList(students, cat.key);
+                // 5등까지 표시 (공동 5등 포함)
+                const top5 = ranked.filter(item => item.rank <= 5);
 
                 let rowsHtml = '';
                 if (top5.length === 0) {
                     rowsHtml = `
-                        <div class="p-10 text-center text-slate-400">
-                            <div class="text-4xl mb-2">⏱️</div>
-                            <p class="font-bold text-slate-600">등록된 기록이 없습니다</p>
-                            <p class="text-xs mt-1">스프레드시트에 기록을 입력하면 여기에 표시됩니다!</p>
+                        <div class="py-10 text-center text-slate-400 text-xs sm:text-sm">
+                            등록된 기록이 없습니다.
                         </div>
                     `;
                 } else {
-                    rowsHtml = top5.map(student => {
-                        const reward = getRewardInfo(student.rank);
+                    rowsHtml = top5.map(item => {
+                        const reward = getRewardInfo(item.rank);
+                        const classBadge = (selectedClass === 'all' && item.className !== '전체')
+                            ? `<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1 py-0.2 rounded shrink-0">${item.className}</span>`
+                            : '';
+
                         return `
-                            <div class="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl transition ${reward.rowClass}">
-                                <div class="flex items-center gap-3 sm:gap-4">
-                                    <!-- 순위 메달/뱃지 -->
-                                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex flex-col items-center justify-center font-display text-base sm:text-lg border ${reward.badgeClass} shrink-0">
-                                        <span>${reward.medal || student.rank}</span>
-                                        ${!reward.medal ? `<span class="text-[10px] font-sans font-bold -mt-1">위</span>` : ''}
-                                    </div>
-                                    
-                                    <!-- 학생 이름 및 상품 뱃지 -->
-                                    <div>
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="font-display text-lg sm:text-xl text-slate-900">${student.name}</span>
-                                            ${student.number ? `<span class="text-xs font-semibold text-slate-400">${student.number}</span>` : ''}
-                                            ${student.rank === 1 ? `<span class="px-2 py-0.5 text-[11px] font-black bg-amber-400 text-amber-950 rounded-md animate-pulse">1위</span>` : ''}
+                            <div class="flex items-center justify-between px-2 sm:px-3 py-2 sm:py-2.5 border-b border-slate-100 last:border-b-0 ${reward.rowClass} hover:bg-indigo-50/40 transition gap-1">
+                                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                                    <span class="w-5 sm:w-6 text-center font-jua text-sm sm:text-base shrink-0">
+                                        ${reward.medal}
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1">
+                                            <span class="font-bold text-slate-800 text-xs sm:text-sm truncate" title="${item.name}">${item.name}</span>
+                                            ${classBadge}
                                         </div>
-                                        <!-- 상품 표시 -->
-                                        <div class="flex items-center gap-1.5 mt-0.5">
-                                            <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-white/80 border border-slate-200/80 text-slate-700">
-                                                <span>${reward.prizeIcon}</span>
-                                                <span>${reward.prizeName} 획득권</span>
+                                        ${reward.label ? `
+                                            <span class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0 rounded-full border mt-0.5 ${reward.badgeClass}">
+                                                ${reward.emoji} ${reward.label}
                                             </span>
-                                        </div>
+                                        ` : ''}
                                     </div>
                                 </div>
-
-                                <!-- 기록 -->
-                                <div class="text-right pl-2">
-                                    <div class="text-lg sm:text-xl font-black ${student.rank === 1 ? 'text-amber-600' : 'text-slate-800'}">
-                                        ${formatTime(student.score)}
-                                    </div>
-                                    <div class="text-[11px] font-semibold text-slate-400">
-                                        ${reward.label}
-                                    </div>
+                                <div class="font-extrabold text-xs sm:text-sm text-slate-900 shrink-0 tabular-nums">
+                                    ${formatTime(item.time)}
                                 </div>
                             </div>
                         `;
                     }).join('');
                 }
 
-                board.innerHTML = `
-                    <!-- 카드 헤더 -->
-                    <div class="bg-gradient-to-r ${cat.headerBg} px-6 py-4 text-white flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span class="text-3xl bg-white/20 w-12 h-12 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                                ${cat.icon}
+                return `
+                    <div class="bg-white rounded-2xl sm:rounded-3xl shadow-md border ${cat.cardBorder} overflow-hidden flex flex-col min-w-0">
+                        <!-- 카드 헤더 -->
+                        <div class="bg-gradient-to-r ${cat.headerBg} px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-white flex items-center justify-between gap-1">
+                            <h3 class="font-jua text-sm sm:text-lg tracking-wide truncate">${cat.name}</h3>
+                            <span class="text-[10px] sm:text-xs font-bold bg-white/20 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
+                                TOP 5
                             </span>
-                            <div>
-                                <h3 class="text-xl font-display tracking-wide">${cat.name} TOP 5</h3>
-                                <p class="text-xs text-white/80 font-medium">${cat.subtitle}</p>
-                            </div>
                         </div>
-                        <span class="text-xs font-bold bg-black/20 px-3 py-1 rounded-full">
-                            1~5위 시상
-                        </span>
-                    </div>
-
-                    <!-- 랭킹 리스트 -->
-                    <div class="p-4 sm:p-5 space-y-2.5 flex-1 bg-slate-50/50">
-                        ${rowsHtml}
+                        <!-- 순위 리스트 -->
+                        <div class="divide-y divide-slate-100 flex-grow">
+                            ${rowsHtml}
+                        </div>
                     </div>
                 `;
-
-                container.appendChild(board);
-            });
+            }).join('');
         }
 
-        /**
-         * 3. 하단 전체 학생 기록 테이블 렌더링
-         */
-        function renderFullTable() {
-            const tbody = document.getElementById('full-table-body');
-            const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+        // 5-3. 하단 전체 기록 표 렌더링
+        function renderAllRecordsTable() {
+            const students = getFilteredStudents();
+            const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
 
-            // 종합 기록 순으로 기본 정렬 (미완료자는 뒤로)
-            const sorted = [...studentsData].sort((a, b) => {
-                if (a.totalTime !== null && b.totalTime !== null) return a.totalTime - b.totalTime;
-                if (a.totalTime !== null) return -1;
-                if (b.totalTime !== null) return 1;
+            const filtered = keyword
+                ? students.filter(s => s.name.toLowerCase().includes(keyword) || s.className.toLowerCase().includes(keyword))
+                : students;
+
+            document.getElementById('total-count-badge').textContent = `${filtered.length}명`;
+
+            // 종합 기록 순으로 정렬 (미완주자는 하단 배치)
+            const sorted = [...filtered].sort((a, b) => {
+                if (a.total !== null && b.total !== null) return a.total - b.total;
+                if (a.total !== null) return -1;
+                if (b.total !== null) return 1;
                 return a.name.localeCompare(b.name, 'ko');
             });
 
-            const filtered = sorted.filter(s => 
-                s.name.toLowerCase().includes(keyword) || 
-                (s.number && s.number.toLowerCase().includes(keyword))
-            );
-
-            if (filtered.length === 0) {
+            const tbody = document.getElementById('all-records-tbody');
+            if (sorted.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
-                            검색된 학생 기록이 없습니다.
+                        <td colspan="6" class="py-8 text-center text-slate-400">
+                            표시할 학생 기록이 없습니다.
                         </td>
                     </tr>
                 `;
                 return;
             }
 
-            // 각 종목 1위 기록 찾기 (테이블 내 왕관 표시용)
-            const best333 = getRankedList('time333', 1)[0]?.score;
-            const best363 = getRankedList('time363', 1)[0]?.score;
-            const bestCycle = getRankedList('timeCycle', 1)[0]?.score;
-            const bestTotal = getRankedList('totalTime', 1)[0]?.score;
-
-            tbody.innerHTML = filtered.map(s => {
-                const isBest333 = s.time333 && s.time333 === best333;
-                const isBest363 = s.time363 && s.time363 === best363;
-                const isBestCycle = s.timeCycle && s.timeCycle === bestCycle;
-                const isBestTotal = s.totalTime && s.totalTime === bestTotal;
-
-                return `
-                    <tr class="hover:bg-indigo-50/40 transition">
-                        <td class="py-3 px-4 font-bold text-slate-800">
-                            ${s.name}
-                            ${s.number ? `<span class="text-xs font-normal text-slate-400 ml-1">(${s.number})</span>` : ''}
-                        </td>
-                        <td class="py-3 px-4 text-center font-semibold ${isBest333 ? 'text-amber-600 font-black' : 'text-slate-600'}">
-                            ${isBest333 ? '👑 ' : ''}${formatTime(s.time333)}
-                        </td>
-                        <td class="py-3 px-4 text-center font-semibold ${isBest363 ? 'text-amber-600 font-black' : 'text-slate-600'}">
-                            ${isBest363 ? '👑 ' : ''}${formatTime(s.time363)}
-                        </td>
-                        <td class="py-3 px-4 text-center font-semibold ${isBestCycle ? 'text-amber-600 font-black' : 'text-slate-600'}">
-                            ${isBestCycle ? '👑 ' : ''}${formatTime(s.timeCycle)}
-                        </td>
-                        <td class="py-3 px-4 text-center font-bold bg-indigo-50/30 ${isBestTotal ? 'text-indigo-700 font-black' : 'text-indigo-600'}">
-                            ${isBestTotal ? '🏆 ' : ''}${formatTime(s.totalTime)}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            tbody.innerHTML = sorted.map(s => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 font-semibold text-slate-500">${s.className}</td>
+                    <td class="py-3 px-4 font-bold text-slate-800">${s.name}</td>
+                    <td class="py-3 px-4 text-right font-medium text-slate-700">${formatTime(s['333'])}</td>
+                    <td class="py-3 px-4 text-right font-medium text-slate-700">${formatTime(s['363'])}</td>
+                    <td class="py-3 px-4 text-right font-medium text-slate-700">${formatTime(s['cycle'])}</td>
+                    <td class="py-3 px-4 text-right font-extrabold text-indigo-600">${formatTime(s['total'])}</td>
+                </tr>
+            `).join('');
         }
 
-        /**
-         * 탭 필터 변경
-         */
-        function setFilter(filterId) {
-            currentFilter = filterId;
-            document.querySelectorAll('.filter-tab').forEach(btn => {
-                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
-                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
-            });
-            const activeBtn = document.getElementById(`tab-${filterId}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow');
-            }
-            renderLeaderboards();
+        // ==========================================
+        // 6. 인터랙션 (수동 새로고침 & 빵빠레 효과)
+        // ==========================================
+        async function manualRefresh() {
+            const icon = document.getElementById('refresh-icon');
+            icon.classList.add('animate-spin');
+            await fetchSheetData();
+            setTimeout(() => icon.classList.remove('animate-spin'), 500);
         }
 
-        /**
-         * 자동 새로고침 토글 (15초 간격)
-         */
-        function toggleAutoRefresh() {
-            autoRefresh = !autoRefresh;
-            const icon = document.getElementById('auto-icon');
-            const text = document.getElementById('auto-text');
-            const liveBadge = document.getElementById('live-badge');
-
-            if (autoRefresh) {
-                icon.classList.add('fa-spin');
-                text.textContent = '자동갱신 ON (15초)';
-                liveBadge.classList.remove('opacity-50');
-                startAutoRefreshTimer();
-            } else {
-                icon.classList.remove('fa-spin');
-                text.textContent = '자동갱신 OFF';
-                liveBadge.classList.add('opacity-50');
-                clearInterval(refreshTimer);
-            }
-        }
-
-        function startAutoRefreshTimer() {
-            clearInterval(refreshTimer);
-            refreshTimer = setInterval(() => {
-                if (autoRefresh) {
-                    fetchSheetData(false);
-                }
-            }, 15000); // 15초마다 실시간 동기화
-        }
-
-        /**
-         * 업데이트 시간 표시
-         */
-        function updateTimestamp(isSample = false) {
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const el = document.getElementById('last-updated');
-            el.textContent = isSample 
-                ? `예시 데이터 표시 중 (${timeStr})` 
-                : `최근 업데이트: ${timeStr}`;
-        }
-
-        /**
-         * 알림 배너 제어 (alert 미사용)
-         */
-        function showBanner(type, title, desc) {
-            const banner = document.getElementById('status-banner');
-            const content = document.getElementById('status-content');
-            const icon = document.getElementById('status-icon');
-            
-            banner.classList.remove('hidden');
-            document.getElementById('status-title').textContent = title;
-            document.getElementById('status-desc').textContent = desc;
-
-            if (type === 'error') {
-                content.className = 'p-4 rounded-2xl border bg-rose-50 border-rose-200 text-rose-800 flex items-center justify-between gap-4 shadow-sm';
-                icon.className = 'fa-solid fa-triangle-exclamation text-xl text-rose-600';
-            } else {
-                content.className = 'p-4 rounded-2xl border bg-amber-50 border-amber-200 text-amber-800 flex items-center justify-between gap-4 shadow-sm';
-                icon.className = 'fa-solid fa-circle-info text-xl text-amber-600';
-            }
-        }
-
-        function hideBanner() {
-            document.getElementById('status-banner').classList.add('hidden');
-        }
-
-        function showToast(msg) {
-            const toast = document.createElement('div');
-            toast.className = 'fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-2xl text-sm font-bold shadow-xl z-50 flex items-center gap-2 transition-opacity duration-300';
-            toast.innerHTML = `<span class="text-emerald-400">✔</span> <span>${msg}</span>`;
-            document.body.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 2500);
-        }
-
-        /**
-         * 축하 꽃가루 효과
-         */
-        function triggerConfetti() {
+        function triggerCelebration() {
             if (typeof confetti === 'function') {
                 confetti({
-                    particleCount: 100,
-                    spread: 70,
+                    particleCount: 90,
+                    spread: 75,
                     origin: { y: 0.6 }
                 });
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 60,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    });
+                    confetti({
+                        particleCount: 60,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    });
+                }, 250);
             }
         }
 
-        // 초기 실행
-        window.onload = function() {
-            fetchSheetData(false);
-            startAutoRefreshTimer();
-        };
+        // 초기 실행 및 15초 주기 자동 갱신
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchSheetData();
+            setInterval(fetchSheetData, 15000);
+        });
     </script>
 </body>
 </html>
